@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#1B2A4A;
+    --paper:#F7F3E8;
+    --paper-raised:#FFFDF7;
+    --gold:#C9962C;
+    --gold-dark:#8C6A1E;
+    --sage:#5B7A5E;
+    --rule:#D8CFB8;
+    --rule-strong:#1B2A4A;
+    --danger:#A3403A;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 100% 2.1rem;
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+  }
+
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:3rem 1.5rem 5rem;
+  }
+
+  header.masthead{
+    text-align:center;
+    border-bottom:3px double var(--ink);
+    padding-bottom:1.5rem;
+    margin-bottom:2.5rem;
+  }
+  header.masthead .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold-dark);
+  }
+  header.masthead h1{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:2.6rem;
+    margin:0.4rem 0 0.3rem;
+    letter-spacing:-0.01em;
+  }
+  header.masthead .sub{
+    font-size:0.95rem;
+    color:#5b5747;
+    font-style:italic;
+    font-family:'Source Serif 4', serif;
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap:2.5rem;
+    align-items:start;
+  }
+  @media (max-width: 760px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  /* ---- form panel ---- */
+  .panel{
+    background:var(--paper-raised);
+    border:1px solid var(--rule-strong);
+    box-shadow: 3px 3px 0 var(--rule);
+    padding:2rem 2rem 2.2rem;
+  }
+
+  .section-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold-dark);
+    border-bottom:1px solid var(--rule);
+    padding-bottom:0.5rem;
+    margin:0 0 1.2rem;
+    display:flex;
+    justify-content:space-between;
+  }
+  .section-label:not(:first-child){ margin-top:2rem; }
+
+  .field{ margin-bottom:1.1rem; }
+  .field label{
+    display:block;
+    font-size:0.8rem;
+    font-weight:600;
+    margin-bottom:0.35rem;
+    color:var(--ink);
+  }
+  .field .hint{
+    font-size:0.72rem;
+    color:#8a8470;
+    margin-top:0.3rem;
+  }
+  .field .error{
+    font-size:0.75rem;
+    color:var(--danger);
+    margin-top:0.3rem;
+    display:none;
+    font-weight:500;
+  }
+  .field.invalid .error{ display:block; }
+  .field.invalid input, .field.invalid select{
+    border-color:var(--danger);
+  }
+
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media (max-width:480px){ .row2{ grid-template-columns:1fr; } }
+
+  input, select{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-size:0.95rem;
+    padding:0.55rem 0.65rem;
+    border:1px solid #b9b29a;
+    background:#fffef9;
+    color:var(--ink);
+    border-radius:0;
+  }
+  input:focus, select:focus{
+    outline:2px solid var(--gold);
+    outline-offset:1px;
+    border-color:var(--gold-dark);
+  }
+  select{ appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0L5 6L10 0Z' fill='%231B2A4A'/></svg>"); background-repeat:no-repeat; background-position:right 0.7rem center; }
+
+  fieldset{ border:none; padding:0; margin:0 0 1.1rem; }
+  fieldset legend{
+    font-size:0.8rem;
+    font-weight:600;
+    margin-bottom:0.5rem;
+    padding:0;
+  }
+  .radio-group{ display:flex; gap:1.4rem; flex-wrap:wrap; }
+  .radio-group label{
+    display:flex; align-items:center; gap:0.4rem;
+    font-size:0.88rem; font-weight:400; cursor:pointer;
+  }
+  .radio-group input{ width:auto; accent-color:var(--ink); }
+
+  .checks{ display:flex; flex-direction:column; gap:0.5rem; }
+  .checks label{
+    display:flex; align-items:flex-start; gap:0.5rem;
+    font-size:0.85rem; font-weight:400; cursor:pointer;
+  }
+  .checks input{ width:auto; margin-top:0.18rem; accent-color:var(--ink); }
+
+  .submit-row{
+    margin-top:1.8rem;
+    display:flex;
+    align-items:center;
+    gap:1rem;
+  }
+  button.submit{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.82rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:0.8rem 1.6rem;
+    cursor:pointer;
+    transition:transform 0.08s ease, background 0.15s ease;
+  }
+  button.submit:hover{ background:var(--gold-dark); }
+  button.submit:active{ transform:scale(0.98); }
+  button.reset-link{
+    background:none; border:none;
+    font-family:'Inter';
+    font-size:0.82rem;
+    color:#8a8470;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  .toast{
+    margin-top:1rem;
+    border:1px solid var(--sage);
+    background:#eef3ea;
+    color:#2f4a32;
+    padding:0.7rem 0.9rem;
+    font-size:0.85rem;
+    display:none;
+  }
+  .toast.show{ display:block; }
+
+  /* ---- admission card (signature element) ---- */
+  .card-stack{ position:sticky; top:2rem; }
+
+  .ticket{
+    background:var(--paper-raised);
+    border:1px solid var(--ink);
+    position:relative;
+    padding:1.6rem 1.5rem 1.4rem;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .ticket::before{
+    content:"";
+    position:absolute;
+    top:0; bottom:0; left:84px;
+    border-left:1px dashed #b9b29a;
+  }
+  .ticket-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:1rem;
+  }
+  .ticket-top .label{
+    font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold-dark);
+  }
+  .ticket-top .sid{
+    font-size:0.95rem; font-weight:500; color:var(--ink);
+  }
+  .ticket-photo{
+    width:64px; height:64px;
+    border:1px solid var(--ink);
+    background:repeating-linear-gradient(45deg, #ECE6D4, #ECE6D4 4px, #F7F3E8 4px, #F7F3E8 8px);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.5rem;
+    color:#b9b29a;
+    flex-shrink:0;
+  }
+  .ticket-name{
+    font-family:'Source Serif 4', serif;
+    font-size:1.4rem;
+    font-weight:700;
+    color:var(--ink);
+    margin:0.7rem 0 0.1rem;
+    min-height:1.7rem;
+    word-break:break-word;
+  }
+  .ticket-program{
+    font-size:0.78rem;
+    color:#5b5747;
+    margin-bottom:1rem;
+    min-height:1rem;
+  }
+  .ticket-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0.6rem 1rem;
+    border-top:1px solid var(--rule);
+    padding-top:0.9rem;
+    font-size:0.74rem;
+  }
+  .ticket-grid dt{
+    color:var(--gold-dark);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    font-size:0.62rem;
+    margin-bottom:0.15rem;
+  }
+  .ticket-grid dd{
+    margin:0;
+    color:var(--ink);
+    font-weight:500;
+    min-height:1.1em;
+  }
+  .ticket-foot{
+    margin-top:1rem;
+    padding-top:0.8rem;
+    border-top:1px dashed #b9b29a;
+    display:flex;
+    justify-content:space-between;
+    font-size:0.65rem;
+    color:#8a8470;
+  }
+  .ticket-stamp{
+    position:absolute;
+    top:1.2rem; right:1.3rem;
+    border:2px solid var(--sage);
+    color:var(--sage);
+    border-radius:50%;
+    width:54px; height:54px;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    font-size:0.58rem;
+    text-align:center;
+    line-height:1.1;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    transform:rotate(-12deg);
+    font-weight:600;
+  }
+  .ticket-stamp.show{ display:flex; }
+
+  .note{
+    margin-top:1.2rem;
+    font-size:0.74rem;
+    color:#8a8470;
+    text-align:center;
+    line-height:1.5;
+  }
+
+  .progress-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#8a8470;
+    margin-bottom:0.4rem;
+    display:flex;
+    justify-content:space-between;
+  }
+  .progress-track{
+    height:4px;
+    background:var(--rule);
+    margin-bottom:1.2rem;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--gold);
+    width:0%;
+    transition:width 0.25s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Office of the Registrar &middot; Academic Year 2026&ndash;27</div>
+    <h1>Student registration</h1>
+    <div class="sub">Complete the form below to enrol for the upcoming term</div>
+  </header>
+
+  <div class="layout">
+
+    <!-- FORM -->
+    <div class="panel">
+      <div class="progress-label"><span>Form completion</span><span id="progressPct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+      <form id="regForm" novalidate>
+
+        <div class="section-label">Personal details</div>
+
+        <div class="row2">
+          <div class="field" data-field="firstName">
+            <label for="firstName">First name</label>
+            <input type="text" id="firstName" name="firstName" autocomplete="given-name" required>
+            <div class="error">Enter the student's first name.</div>
+          </div>
+          <div class="field" data-field="lastName">
+            <label for="lastName">Last name</label>
+            <input type="text" id="lastName" name="lastName" autocomplete="family-name" required>
+            <div class="error">Enter the student's last name.</div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field" data-field="dob">
+            <label for="dob">Date of birth</label>
+            <input type="date" id="dob" name="dob" required>
+            <div class="error">Enter a valid date of birth.</div>
+          </div>
+          <fieldset class="field" data-field="gender">
+            <legend>Gender</legend>
+            <div class="radio-group">
+              <label><input type="radio" name="gender" value="Female"> Female</label>
+              <label><input type="radio" name="gender" value="Male"> Male</label>
+              <label><input type="radio" name="gender" value="Other"> Other</label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="section-label">Contact information</div>
+
+        <div class="field" data-field="email">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+          <div class="error">Enter a valid email address.</div>
+        </div>
+
+        <div class="row2">
+          <div class="field" data-field="phone">
+            <label for="phone">Phone number</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+91 98765 43210" required>
+            <div class="error">Enter a valid phone number.</div>
+          </div>
+          <div class="field" data-field="city">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city" autocomplete="address-level2" required>
+            <div class="error">Enter a city.</div>
+          </div>
+        </div>
+
+        <div class="field" data-field="address">
+          <label for="address">Home address</label>
+          <input type="text" id="address" name="address" autocomplete="street-address">
+          <div class="hint">Optional &mdash; used for mailing correspondence only.</div>
+        </div>
+
+        <div class="section-label">Academic details</div>
+
+        <div class="row2">
+          <div class="field" data-field="program">
+            <label for="program">Program</label>
+            <select id="program" name="program" required>
+              <option value="">Select a program&hellip;</option>
+              <option>Computer Science</option>
+              <option>Mechanical Engineering</option>
+              <option>Electrical Engineering</option>
+              <option>Business Administration</option>
+              <option>Biology</option>
+              <option>Mathematics</option>
+              <option>Psychology</option>
+              <option>Fine Arts</option>
+            </select>
+            <div class="error">Select a program of study.</div>
+          </div>
+          <div class="field" data-field="year">
+            <label for="year">Year of entry</label>
+            <select id="year" name="year" required>
+              <option value="">Select year&hellip;</option>
+              <option>1st year</option>
+              <option>2nd year</option>
+              <option>3rd year</option>
+              <option>4th year</option>
+            </select>
+            <div class="error">Select the year of entry.</div>
+          </div>
+        </div>
+
+        <fieldset class="field" data-field="terms">
+          <div class="checks">
+            <label><input type="checkbox" id="terms" name="terms" required> I confirm the details provided above are accurate and complete.</label>
+            <label><input type="checkbox" id="updates" name="updates"> Send me updates about orientation and term dates by email.</label>
+          </div>
+          <div class="error">Please confirm your details are accurate before submitting.</div>
+        </fieldset>
+
+        <div class="submit-row">
+          <button type="submit" class="submit">Submit registration</button>
+          <button type="button" class="reset-link" id="resetBtn">Clear form</button>
+        </div>
+
+        <div class="toast" id="toast">Registration recorded. Admission ticket issued at right &mdash; print or screenshot it for your records.</div>
+
+      </form>
+    </div>
+
+    <!-- LIVE TICKET -->
+    <div class="card-stack">
+      <div class="ticket">
+        <div class="ticket-stamp" id="stamp">Registered</div>
+        <div class="ticket-top">
+          <div>
+            <div class="label">Admission ticket</div>
+            <div class="sid" id="ticketSid">SID &mdash;</div>
+          </div>
+          <div class="ticket-photo" id="ticketPhoto">&mdash;</div>
+        </div>
+        <div class="ticket-name" id="ticketName">Your name here</div>
+        <div class="ticket-program" id="ticketProgram">Program &middot; year of entry</div>
+        <dl class="ticket-grid">
+          <div><dt>Date of birth</dt><dd id="ticketDob">&mdash;</dd></div>
+          <div><dt>Gender</dt><dd id="ticketGender">&mdash;</dd></div>
+          <div><dt>Email</dt><dd id="ticketEmail">&mdash;</dd></div>
+          <div><dt>Phone</dt><dd id="ticketPhone">&mdash;</dd></div>
+          <div><dt>City</dt><dd id="ticketCity">&mdash;</dd></div>
+          <div><dt>Term</dt><dd>2026&ndash;27</dd></div>
+        </dl>
+        <div class="ticket-foot">
+          <span>Issued on submission</span>
+          <span id="ticketDate">Not yet issued</span>
+        </div>
+      </div>
+      <p class="note">This card fills in as you type and is finalised once the form is submitted.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  const form = document.getElementById('regForm');
+  const fields = {
+    firstName: { el: document.getElementById('firstName'), validate: v => v.trim().length > 0 },
+    lastName:  { el: document.getElementById('lastName'),  validate: v => v.trim().length > 0 },
+    dob:       { el: document.getElementById('dob'),       validate: v => v.trim().length > 0 },
+    email:     { el: document.getElementById('email'),     validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+    phone:     { el: document.getElementById('phone'),     validate: v => /^[\d\s+().-]{7,}$/.test(v) },
+    city:      { el: document.getElementById('city'),      validate: v => v.trim().length > 0 },
+    program:   { el: document.getElementById('program'),   validate: v => v.trim().length > 0 },
+    year:      { el: document.getElementById('year'),      validate: v => v.trim().length > 0 },
+  };
+  const termsCheckbox = document.getElementById('terms');
+
+  function fieldWrap(name){ return form.querySelector('[data-field="' + name + '"]'); }
+
+  function validateField(name){
+    const f = fields[name];
+    const ok = f.validate(f.el.value);
+    fieldWrap(name).classList.toggle('invalid', !ok);
+    return ok;
+  }
+
+  Object.keys(fields).forEach(name => {
+    fields[name].el.addEventListener('input', () => { validateField(name); updateTicket(); updateProgress(); });
+    fields[name].el.addEventListener('blur', () => validateField(name));
+  });
+
+  document.querySelectorAll('input[name="gender"]').forEach(r => r.addEventListener('change', () => { updateTicket(); updateProgress(); }));
+  termsCheckbox.addEventListener('change', updateProgress);
+
+  function initials(first, last){
+    const a = (first || '').trim()[0] || '';
+    const b = (last || '').trim()[0] || '';
+    return (a + b).toUpperCase() || '\u2014';
+  }
+
+  function formatDate(iso){
+    if (!iso) return '\u2014';
+    const d = new Date(iso + 'T00:00:00');
+    if (isNaN(d)) return '\u2014';
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function sidFromName(first, last){
+    const seed = (first + last).toUpperCase().replace(/[^A-Z]/g, '');
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+    const num = (hash % 90000) + 10000;
+    return 'SID-2026-' + num;
+  }
+
+  function updateTicket(){
+    const first = fields.firstName.el.value.trim();
+    const last = fields.lastName.el.value.trim();
+    const fullName = (first + ' ' + last).trim();
+    document.getElementById('ticketName').textContent = fullName || 'Your name here';
+    document.getElementById('ticketPhoto').textContent = initials(first, last);
+
+    const program = fields.program.el.value;
+    const year = fields.year.el.value;
+    document.getElementById('ticketProgram').textContent =
+      (program || 'Program') + ' \u00b7 ' + (year || 'year of entry');
+
+    document.getElementById('ticketDob').textContent = formatDate(fields.dob.el.value);
+    const gender = form.querySelector('input[name="gender"]:checked');
+    document.getElementById('ticketGender').textContent = gender ? gender.value : '\u2014';
+    document.getElementById('ticketEmail').textContent = fields.email.el.value.trim() || '\u2014';
+    document.getElementById('ticketPhone').textContent = fields.phone.el.value.trim() || '\u2014';
+    document.getElementById('ticketCity').textContent = fields.city.el.value.trim() || '\u2014';
+
+    document.getElementById('ticketSid').textContent =
+      (first || last) ? sidFromName(first, last) : 'SID \u2014';
+  }
+
+  function updateProgress(){
+    const names = Object.keys(fields);
+    let filled = 0;
+    names.forEach(n => { if (fields[n].el.value.trim().length > 0) filled++; });
+    if (form.querySelector('input[name="gender"]:checked')) filled += 0.5;
+    if (termsCheckbox.checked) filled += 0.5;
+    const total = names.length + 1;
+    const pct = Math.min(100, Math.round((filled / total) * 100));
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    form.reset();
+    Object.keys(fields).forEach(n => fieldWrap(n).classList.remove('invalid'));
+    fieldWrap('terms').classList.remove('invalid');
+    updateTicket();
+    updateProgress();
+    document.getElementById('stamp').classList.remove('show');
+    document.getElementById('ticketDate').textContent = 'Not yet issued';
+    document.getElementById('toast').classList.remove('show');
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let allValid = true;
+    Object.keys(fields).forEach(name => { if (!validateField(name)) allValid = false; });
+    if (!termsCheckbox.checked){
+      fieldWrap('terms').classList.add('invalid');
+      allValid = false;
+    } else {
+      fieldWrap('terms').classList.remove('invalid');
+    }
+
+    if (!allValid){
+      document.getElementById('toast').classList.remove('show');
+      const firstInvalid = form.querySelector('.invalid input, .invalid select');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    updateTicket();
+    document.getElementById('stamp').classList.add('show');
+    document.getElementById('ticketDate').textContent =
+      new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    document.getElementById('toast').classList.add('show');
+  });
+
+  updateTicket();
+  updateProgress();
+})();
+</script>
+
+</body>
+</html>
